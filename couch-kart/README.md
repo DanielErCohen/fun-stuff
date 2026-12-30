@@ -34,9 +34,9 @@ The file `couch-kart.sfc` runs in a Super Nintendo emulator such as Snes9x, or o
 
 ## Build it
 
-Linux x86_64 is what `scripts/setup.sh` supports. It needs `make`, `curl`, `unzip` and Python 3 with pip.
+Linux x86_64 is what `scripts/setup.sh` supports. It needs `make`, `curl`, `unzip`, 7-Zip (`apt install 7zip`) and Python 3.11 or later with pip.
 
-1. `sh scripts/setup.sh` installs PVSnesLib 4.7.0 and four emulator cores into `~/opt/snesdev`, and numpy through pip. The fourth core, bsnes, is for accurate screenshots and is not one of the three the tests run in. The script downloads the latest nightly cores from libretro with no pinned version or checksum. The script runs `pip install --user numpy`, which some Python installs refuse. In that case install numpy the way that system expects. See `THIRD-PARTY-NOTICES.md`.
+1. `sh scripts/setup.sh` installs PVSnesLib 4.7.0 and four emulator cores into `~/opt/snesdev`, and numpy through pip. The fourth core, bsnes, is for accurate screenshots and is not one of the three the tests run in. The cores come from the RetroArch 1.22.2 release, one download of about 274 MB. The script checks both downloads against a recorded SHA-256 and stops on a mismatch. If numpy is missing it installs one pinned version with `pip install --user`, which some Python installs refuse. In that case install numpy the way that system expects. See `THIRD-PARTY-NOTICES.md`.
 2. `make -C game` builds `game/couchkart.sfc`. A first build generates the pictures, tracks and kart sprites into `game/res/` before it compiles, and keeps the drawn karts in a cache there, so later builds redo only what changed. A clean build gives a file identical to `couch-kart.sfc`.
 3. `python3 tools/test_rom.py` plays the built file in three emulator cores and fails when a frame is dropped, the picture differs from a reference renderer or a race rule breaks. `sh scripts/check.sh` runs the setup check, the build and the tests in order.
 
