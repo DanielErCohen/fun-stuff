@@ -8,6 +8,7 @@ Writes into game/res/. Run from anywhere: python3 tools/gen_assets.py
 """
 import hashlib
 import inspect
+import json
 import math
 import multiprocessing
 import os
@@ -596,8 +597,11 @@ def character_frames():
     cache = os.path.join(OUT, "characters.cache")
     stored = {}
     if os.path.exists(cache):
-        with open(cache, "rb") as f:
-            stored = pickle.load(f)
+        try:
+            with open(cache, "r", encoding="utf-8") as f:
+                stored = json.load(f)
+        except ValueError:
+            stored = {}  # an unreadable or older cache: render again
         if not isinstance(stored, dict) or "per_model" not in stored:
             stored = {}
     per_model = stored.get("per_model", {})
@@ -609,8 +613,8 @@ def character_frames():
             for i, fr in zip(todo, pool.map(_render_one, todo)):
                 per_model[keys[i]] = fr
         per_model = {k: per_model[k] for k in keys}
-        with open(cache + ".tmp", "wb") as f:
-            pickle.dump({"per_model": per_model}, f)
+        with open(cache + ".tmp", "w", encoding="utf-8") as f:
+            json.dump({"per_model": per_model}, f)
         os.replace(cache + ".tmp", cache)  # an interrupted run leaves no half-written cache
     return [per_model[k] for k in keys]
 
